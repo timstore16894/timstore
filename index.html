@@ -43,16 +43,19 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body class="bg-[#09060f] text-slate-100 min-h-screen relative antialiased bg-ambient-grid selection:bg-purple-500 selection:text-white">
+
+  <!-- Gentle Falling Snow Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- Ambient glow background top -->
   <div class="ambient-glow-top"></div>
 
   <!-- Announcement Bar -->
-  <div class="bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 text-purple-200 text-xs py-2 px-4 text-center font-medium border-b border-purple-800/40 relative z-20">
-    <span>⚡ Відправка замовлень в день оформлення Новою Поштою по всій Україні! Замовлення в Telegram: <a href="https://t.me/timstore16" target="_blank" class="underline font-bold text-white hover:text-purple-300">@timstore16</a></span>
+  <div class="ny-announcement text-purple-100 text-xs py-2 px-4 text-center font-medium border-b border-purple-500/30 relative z-20">
+    <span>🎄 З прийдешнім Новим 2027 роком! Святкові ціни та відправка в день замовлення Новою Поштою! Telegram: <a href="https://t.me/timstore16" target="_blank" class="underline font-bold text-amber-200 hover:text-white">@timstore16</a> ❄️</span>
   </div>
 
   <!-- Sticky Header / Navbar -->
@@ -62,6 +65,14 @@
       <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-3 group">
         <div class="relative">
+          <!-- Subtle Santa Hat Accent -->
+          <svg class="santa-hat-svg" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 40C14 21 26 9 43 10C48 10 52 15 53 21C49 18 45 18 41 21C38 24 39 31 41 40H12Z" fill="#9333ea"/>
+            <path d="M12 40C14 21 26 9 43 10C45 10 47 11 49 12C34 13 24 22 20 40H12Z" fill="#a855f7"/>
+            <path d="M48 15C54 16 57 22 55 29" stroke="#7e22ce" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="55" cy="31" r="6.5" fill="#f8fafc"/>
+            <rect x="6" y="37" width="40" height="10" rx="5" fill="#f8fafc"/>
+          </svg>
           <img src="assets/logo.jpg" alt="timstore" class="h-12 w-12 rounded-full object-cover border-2 border-purple-500 shadow-lg shadow-purple-600/50 group-hover:scale-105 group-hover:border-purple-400 transition-all">
           <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-black rounded-full"></span>
         </div>
@@ -69,7 +80,7 @@
           <span class="text-xl font-black tracking-wider text-white group-hover:text-purple-300 transition-colors flex items-center gap-1">
             TIM<span class="text-purple-400">STORE</span>
           </span>
-          <span class="text-[10px] text-zinc-400 font-semibold tracking-widest uppercase -mt-1">MOTO &bull; GEAR &bull; STYLE</span>
+          <span class="text-[10px] text-amber-200/80 font-semibold tracking-widest uppercase -mt-1">❄️ HOLIDAY &bull; EDITION 2027</span>
         </div>
       </a>
 
@@ -89,13 +100,18 @@
       </div>
 
       <!-- Navigation & Actions -->
-      <div class="flex items-center gap-4">
-        <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-zinc-300">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <nav class="hidden lg:flex items-center gap-6 text-xs font-semibold text-zinc-300 mr-1">
           <a href="#catalog" class="hover:text-purple-400 transition-colors">Каталог</a>
           <a href="#advantages" class="hover:text-purple-400 transition-colors">Переваги</a>
           <a href="#delivery" class="hover:text-purple-400 transition-colors">Доставка</a>
           <a href="#faq" class="hover:text-purple-400 transition-colors">Часті питання</a>
         </nav>
+
+        <!-- Snow Toggle Button -->
+        <button id="toggle-snow-btn" type="button" title="Увімкнути / вимкнути сніг" aria-label="Увімкнути або вимкнути сніг" class="snow-toggle-btn is-active flex items-center justify-center w-9 h-9 rounded-xl bg-zinc-900/80 border border-purple-500/30 text-sky-200 hover:border-sky-300/60 transition-all text-sm">
+          <span class="snow-icon inline-block">❄</span>
+        </button>
 
         <!-- Cart Button -->
         <button id="open-cart-btn" class="relative flex items-center gap-2.5 px-4 py-2 rounded-xl bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-200 transition-all group">
@@ -107,6 +123,10 @@
         </button>
       </div>
     </div>
+    <!-- Twinkling New Year Garland -->
+    <div class="garland-wrap" aria-hidden="true">
+      <div id="garland-wire" class="garland-wire"></div>
+    </div>
   </header>
 
   <!-- Hero Section -->
@@ -116,20 +136,20 @@
         
         <!-- Left text content -->
         <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full badge-neon text-xs font-bold tracking-wide">
-            <span class="w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
-            ОРИГІНАЛЬНИЙ СТАЙЛІНГ &bull; ЕКШН КРІПЛЕННЯ
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full badge-newyear text-xs font-bold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+            🎄 НОВОРІЧНА АКЦІЯ &bull; СЕЗОН ПОДАРУНКІВ 2027
           </div>
 
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
             ТВІЙ РАКУРС. <br>
-            <span class="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent neon-text-glow">
+            <span class="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-sky-300 bg-clip-text text-transparent neon-text-glow">
               ТВІЙ ДРАЙВ. TIMSTORE.
             </span>
           </h1>
 
           <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
-            Спортивні рукавиці WINDS (349 ₴), надійні тримачі POV для шолома (180 ₴) та грудей (299 ₴), бездротові павербанки (699 ₴), наліпки KST (30 ₴), стікерпак смайли (99 ₴) та міні стробоскопи (240 ₴).
+            🎁 Святкові ціни до Нового року: рукавиці WINDS (349 ₴), тримачі POV для шолома (<span class="text-amber-200 font-bold">150 ₴</span>) та грудей (299 ₴), бездротові павербанки (699 ₴), наліпки KST (30 ₴), стікерпак смайли (99 ₴) та міні стробоскопи (240 ₴).
           </p>
 
           <!-- Buttons -->
@@ -163,8 +183,8 @@
         <!-- Right Hero Visual Box -->
         <div class="lg:col-span-5 relative">
           <div class="relative mx-auto max-w-md glass-panel rounded-3xl p-6 border-purple-500/30 shadow-2xl shadow-purple-950/80">
-            <div class="absolute -top-4 -right-4 px-3 py-1 rounded-full bg-purple-600 text-[11px] font-black uppercase tracking-wider text-white shadow-lg shadow-purple-600/50">
-              ХІТ СЕЗОНУ
+            <div class="absolute -top-4 -right-4 px-3.5 py-1 rounded-full ny-hit-pill text-[11px] font-black uppercase tracking-wider text-white">
+              🎄 НОВОРІЧНИЙ ХІТ
             </div>
             
             <div class="relative h-72 rounded-2xl bg-zinc-950 flex items-center justify-center overflow-hidden border border-purple-900/40">
@@ -179,7 +199,7 @@
               <h3 class="text-lg font-bold text-white">Тримач для телефону на шолом</h3>
               <div class="flex items-center justify-between pt-1">
                 <div class="flex items-baseline gap-2">
-                  <span class="text-2xl font-black text-purple-300">180 ₴</span>
+                  <span class="text-2xl font-black text-amber-200">150 ₴</span>
                   <span class="text-xs text-zinc-500 line-through">320 ₴</span>
                 </div>
                 <button onclick="addToCart(1)" class="px-4 py-2 rounded-xl neon-glow-btn text-white text-xs font-bold">
@@ -398,14 +418,15 @@
         <p class="text-zinc-500">
           Стильні та надійні гаджети для твоїх поїздок, мото-влогів та щоденного драйву.
         </p>
-        <p class="text-[11px] text-zinc-600">© 2026 timstore. Всі права захищені.</p>
+        <p class="text-[11px] text-amber-200/80">🎄 З Новим 2027 роком та різдвяними святами!</p>
+        <p class="text-[11px] text-zinc-600">© 2026–2027 timstore. Всі права захищені.</p>
       </div>
 
       <div>
         <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Каталог товарів</h4>
         <ul class="space-y-2">
           <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Спортивні рукавиці WINDS (349 ₴)</a></li>
-          <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Кріплення на шолом (180 ₴)</a></li>
+          <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Кріплення на шолом (150 ₴)</a></li>
           <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Тримач на груди (299 ₴)</a></li>
           <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Міні стробоскопи (240 ₴)</a></li>
           <li><a href="#catalog" class="hover:text-purple-300 transition-colors">Фірмові наліпки KST (30 ₴)</a></li>
@@ -596,6 +617,6 @@
   </div>
 
   <!-- Custom Logic Script -->
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

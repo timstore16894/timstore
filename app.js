@@ -10,9 +10,9 @@ const PRODUCTS = [
     title: "Тримач для телефону на шолом",
     category: "mounts",
     categoryName: "Кріплення & Екшн",
-    price: 180,
+    price: 150,
     oldPrice: 320,
-    badge: "ХІТ ПРОДАЖУ",
+    badge: "🎄 НОВОРІЧНИЙ ХІТ",
     badgeColor: "purple",
     rating: 4.9,
     reviewsCount: 38,
@@ -203,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderProducts();
   updateCartUI();
   setupEventListeners();
+  initNewYearVibe();
 });
 
 // Setup Listeners
@@ -712,4 +713,145 @@ function showToast(message) {
     toastEl.classList.remove('opacity-100', 'translate-y-0');
     toastEl.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
   }, 3000);
+}
+
+// ============================================
+// New Year Vibe: Garland Lights & Snowfall
+// ============================================
+function initNewYearVibe() {
+  initGarland();
+  initSnowfall();
+}
+
+function initGarland() {
+  const wire = document.getElementById('garland-wire');
+  if (!wire) return;
+
+  const colors = ['bulb-purple', 'bulb-gold', 'bulb-ice', 'bulb-pink'];
+  const build = () => {
+    const count = Math.max(12, Math.floor(window.innerWidth / 58));
+    wire.innerHTML = Array.from({ length: count }, (_, i) => {
+      const color = colors[i % colors.length];
+      const delay = (i * 0.18 % 2.4).toFixed(2);
+      return `<span class="garland-bulb ${color}" style="animation-delay:${delay}s"></span>`;
+    }).join('');
+  };
+
+  build();
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 180);
+  });
+}
+
+function initSnowfall() {
+  const canvas = document.getElementById('snow-canvas');
+  const toggleBtn = document.getElementById('toggle-snow-btn');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const savedPref = localStorage.getItem('timstore_snow');
+  let snowEnabled = savedPref === null ? !reducedMotion : savedPref === 'on';
+  let rafId = null;
+
+  const updateToggleUI = () => {
+    canvas.classList.toggle('snow-hidden', !snowEnabled);
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-active', snowEnabled);
+      toggleBtn.setAttribute('aria-pressed', String(snowEnabled));
+      toggleBtn.title = snowEnabled ? 'Вимкнути сніг' : 'Увімкнути сніг';
+    }
+  };
+
+  let width = 0;
+  let height = 0;
+  let flakes = [];
+
+  const createFlake = (randomY = true) => ({
+    x: Math.random() * width,
+    y: randomY ? Math.random() * height : -10,
+    r: 1.1 + Math.random() * 2.6,
+    speedY: 0.45 + Math.random() * 1.15,
+    swayAmp: 0.25 + Math.random() * 0.65,
+    swaySpeed: 0.008 + Math.random() * 0.014,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.3 + Math.random() * 0.55,
+    tint: Math.random() > 0.72 ? '216, 180, 254' : (Math.random() > 0.6 ? '186, 230, 253' : '248, 250, 252')
+  });
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = Math.min(75, Math.max(32, Math.floor((width * height) / 22000)));
+    flakes = Array.from({ length: targetCount }, () => createFlake(true));
+  };
+
+  const render = () => {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.phase += f.swaySpeed;
+      f.y += f.speedY;
+      f.x += Math.sin(f.phase) * f.swayAmp;
+
+      if (f.y > height + 10) {
+        flakes[i] = createFlake(false);
+        continue;
+      }
+      if (f.x > width + 10) f.x = -10;
+      if (f.x < -10) f.x = width + 10;
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${f.tint}, ${f.alpha})`;
+      ctx.fill();
+    }
+    rafId = requestAnimationFrame(render);
+  };
+
+  const start = () => {
+    if (rafId === null && snowEnabled) {
+      rafId = requestAnimationFrame(render);
+    }
+  };
+
+  const stop = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    ctx.clearRect(0, 0, width, height);
+  };
+
+  resize();
+  updateToggleUI();
+  if (snowEnabled) start();
+
+  window.addEventListener('resize', resize);
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      snowEnabled = !snowEnabled;
+      localStorage.setItem('timstore_snow', snowEnabled ? 'on' : 'off');
+      updateToggleUI();
+      if (snowEnabled) {
+        start();
+        showToast('❄️ Снігопад увімкнено!');
+      } else {
+        stop();
+        showToast('Снігопад вимкнено');
+      }
+    });
+  }
 }
